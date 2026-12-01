@@ -54,6 +54,7 @@ struct KlTrack {
     #[serde(default)]
     artist: String,
     #[serde(default)]
+    #[allow(dead_code)]
     artist_norm: String,
     #[serde(default)]
     album: String,
@@ -129,6 +130,7 @@ fn is_removed_punct(c: char) -> bool {
 ///    "Shiawase na Kioku")
 /// 4. punctuation removed (see is_removed_punct)
 /// 5. Unicode lowercase
+///
 /// CJK characters pass through unchanged (kanji titles match via the
 /// title_kanji variant in the manifest, not transliteration).
 pub fn normalize_key(s: &str) -> String {
