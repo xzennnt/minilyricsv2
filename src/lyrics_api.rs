@@ -532,9 +532,7 @@ impl LyricsClient {
                 let t = Instant::now();
                 let res = tokio::time::timeout(
                     Duration::from_secs(6),
-                    fetch_kumpulanlirik_lyrics(
-                        &client_c, &title_c, &artist_c, &album_c, duration,
-                    ),
+                    fetch_kumpulanlirik_lyrics(&client_c, &title_c, &artist_c, &album_c, duration),
                 )
                 .await;
                 let hit = match res {

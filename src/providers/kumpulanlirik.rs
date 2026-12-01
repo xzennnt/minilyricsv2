@@ -73,19 +73,52 @@ static INDEX_CACHE: OnceLock<Mutex<Option<CachedIndex>>> = OnceLock::new();
 static ARTIST_SEP_RE: OnceLock<Regex> = OnceLock::new();
 
 fn artist_sep_re() -> &'static Regex {
-    ARTIST_SEP_RE.get_or_init(|| {
-        Regex::new(r"(?i)\s*(?:,|&|×|/|feat\.|ft\.|\band\b|\bdan\b)\s*").unwrap()
-    })
+    ARTIST_SEP_RE
+        .get_or_init(|| Regex::new(r"(?i)\s*(?:,|&|×|/|feat\.|ft\.|\band\b|\bdan\b)\s*").unwrap())
 }
 
 /// Punctuation removed by normalize_key. Must stay identical to
 /// NORMALIZE_PUNCT in scripts/build-index.py (lyrics repo).
 fn is_removed_punct(c: char) -> bool {
-    matches!(c,
-        '-' | '–' | '—' | '‐' | '〜' | '~' | '・' | '･' | '×' |
-        '\'' | '’' | '‘' | '"' | '“' | '”' |
-        '.' | ',' | '(' | ')' | '「' | '」' | '『' | '』' | '｢' | '｣' |
-        '[' | ']' | '!' | '?' | ':' | ';' | '/' | '\\' | '|' | '_' | '。' | '、')
+    matches!(
+        c,
+        '-' | '–'
+            | '—'
+            | '‐'
+            | '〜'
+            | '~'
+            | '・'
+            | '･'
+            | '×'
+            | '\''
+            | '’'
+            | '‘'
+            | '"'
+            | '“'
+            | '”'
+            | '.'
+            | ','
+            | '('
+            | ')'
+            | '「'
+            | '」'
+            | '『'
+            | '』'
+            | '｢'
+            | '｣'
+            | '['
+            | ']'
+            | '!'
+            | '?'
+            | ':'
+            | ';'
+            | '/'
+            | '\\'
+            | '|'
+            | '_'
+            | '。'
+            | '、'
+    )
 }
 
 /// Normalize a title/artist string into a match key. Rules (same as the
@@ -267,11 +300,7 @@ fn load_local_lrc(local_path: &str, file: &str) -> Option<String> {
     std::fs::read_to_string(format!("{}/{}", base, file)).ok()
 }
 
-async fn load_remote_index(
-    client: &Client,
-    repo: &str,
-    branch: &str,
-) -> Option<Arc<KlIndex>> {
+async fn load_remote_index(client: &Client, repo: &str, branch: &str) -> Option<Arc<KlIndex>> {
     {
         let cache = INDEX_CACHE.get_or_init(|| Mutex::new(None));
         if let Ok(guard) = cache.lock() {
@@ -306,17 +335,14 @@ async fn load_remote_index(
     Some(arc)
 }
 
-async fn fetch_remote_lrc(
-    client: &Client,
-    repo: &str,
-    branch: &str,
-    file: &str,
-) -> Option<String> {
+async fn fetch_remote_lrc(client: &Client, repo: &str, branch: &str, file: &str) -> Option<String> {
     let url = format!(
         "https://raw.githubusercontent.com/{}/{}/{}",
         repo, branch, file
     );
-    http_get_with_debug(client, &url, "KumpulanLirik").await.ok()
+    http_get_with_debug(client, &url, "KumpulanLirik")
+        .await
+        .ok()
 }
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -337,9 +363,7 @@ pub async fn fetch_kumpulanlirik_lyrics(
     let _ = album;
 
     let cfg = load_or_create_config();
-    if !cfg.kumpulanlirik_enabled
-        || cfg.kumpulanlirik_mode.trim().eq_ignore_ascii_case("off")
-    {
+    if !cfg.kumpulanlirik_enabled || cfg.kumpulanlirik_mode.trim().eq_ignore_ascii_case("off") {
         return Err("KumpulanLirik is disabled in config".into());
     }
     let mode = cfg.kumpulanlirik_mode.trim().to_ascii_lowercase();
@@ -369,17 +393,14 @@ pub async fn fetch_kumpulanlirik_lyrics(
     }
     if indexes.is_empty() {
         return Err(
-            "KumpulanLirik: no index available (local path missing and remote unreachable)"
-                .into(),
+            "KumpulanLirik: no index available (local path missing and remote unreachable)".into(),
         );
     }
 
     for (source, index) in &indexes {
         if let Some(track) = match_track(index, title, artist, duration) {
             let synced = match source {
-                IndexSource::Local => {
-                    load_local_lrc(&cfg.kumpulanlirik_local_path, &track.file)
-                }
+                IndexSource::Local => load_local_lrc(&cfg.kumpulanlirik_local_path, &track.file),
                 IndexSource::Remote => {
                     fetch_remote_lrc(
                         client,
@@ -467,7 +488,10 @@ mod tests {
     fn test_normalize_key_macrons_and_punct() {
         assert_eq!(normalize_key("Tōkyō"), "toukyou");
         assert_eq!(normalize_key("I'm fallin' in love"), "imfallininlove");
-        assert_eq!(normalize_key("After All Tsuduru Omoi '13"), "afteralltsuduruomoi13");
+        assert_eq!(
+            normalize_key("After All Tsuduru Omoi '13"),
+            "afteralltsuduruomoi13"
+        );
     }
 
     #[test]
@@ -558,7 +582,10 @@ mod tests {
 
     #[test]
     fn test_match_no_false_positive() {
-        assert_eq!(matched_file("Koi no Youna", "Touma Kazusa", Some(283)), None);
+        assert_eq!(
+            matched_file("Koi no Youna", "Touma Kazusa", Some(283)),
+            None
+        );
         assert_eq!(matched_file("", "Kitahara Haruki", Some(240)), None);
     }
 
