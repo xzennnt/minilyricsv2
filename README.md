@@ -123,3 +123,5 @@ trim_interval_secs = 5
 ## 📄 License
 
 MIT License. See `LICENSE` for details.
+
+[![CI](https://github.com/xzennnt/minilyricsv2/actions/workflows/ci.yml/badge.svg)](https://github.com/xzennnt/minilyricsv2/actions/workflows/ci.yml)
