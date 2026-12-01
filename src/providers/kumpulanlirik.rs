@@ -189,11 +189,12 @@ fn match_track<'a>(
         } else {
             track.title_norm.clone()
         };
-        let track_kanji_norm = if !track.title_kanji_norm.is_empty() {
-            Some(track.title_kanji_norm.clone())
-        } else {
-            track.title_kanji.as_ref().map(|k| normalize_key(k))
-        };
+        let track_kanji_norm = track
+            .title_kanji_norm
+            .as_ref()
+            .filter(|s| !s.is_empty())
+            .cloned()
+            .or_else(|| track.title_kanji.as_ref().map(|k| normalize_key(k)));
         let title_hit = title_norm == track_title_norm
             || track_kanji_norm.as_deref() == Some(title_norm.as_str());
         if !title_hit {
