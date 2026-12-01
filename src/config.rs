@@ -102,6 +102,22 @@ pub struct StyleConfig {
     /// Automatically check for software updates on startup and periodically
     #[serde(default = "default_auto_check_updates")]
     pub auto_check_updates: bool,
+
+    /// KumpulanLirik lyrics repo provider (fork addition).
+    /// Curated LRC collection at https://github.com/<kumpulanlirik_repo>.
+    #[serde(default = "default_kumpulanlirik_enabled")]
+    pub kumpulanlirik_enabled: bool,
+    /// "auto" (local clone first, then remote), "remote", "local", "off"
+    #[serde(default = "default_kumpulanlirik_mode")]
+    pub kumpulanlirik_mode: String,
+    /// GitHub repo "owner/name", e.g. "xzennnt/kumpulan-lirik"
+    #[serde(default = "default_kumpulanlirik_repo")]
+    pub kumpulanlirik_repo: String,
+    #[serde(default = "default_kumpulanlirik_branch")]
+    pub kumpulanlirik_branch: String,
+    /// Local clone path, e.g. "C:\\Users\\edwin\\kumpulan-lirik"; empty = no local backend
+    #[serde(default)]
+    pub kumpulanlirik_local_path: String,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize)]
@@ -253,6 +269,22 @@ fn default_auto_check_updates() -> bool {
     true
 }
 
+fn default_kumpulanlirik_enabled() -> bool {
+    true
+}
+
+fn default_kumpulanlirik_mode() -> String {
+    "auto".to_string()
+}
+
+fn default_kumpulanlirik_repo() -> String {
+    "xzennnt/kumpulan-lirik".to_string()
+}
+
+fn default_kumpulanlirik_branch() -> String {
+    "main".to_string()
+}
+
 fn default_trim_interval_secs() -> u64 {
     5
 }
@@ -328,6 +360,11 @@ impl Default for StyleConfig {
             auto_trim_memory: true,
             trim_interval_secs: 5,
             auto_check_updates: true,
+            kumpulanlirik_enabled: true,
+            kumpulanlirik_mode: "auto".into(),
+            kumpulanlirik_repo: "xzennnt/kumpulan-lirik".into(),
+            kumpulanlirik_branch: "main".into(),
+            kumpulanlirik_local_path: String::new(),
         }
     }
 }

@@ -6,6 +6,7 @@ use crate::providers::amll::fetch_amll_lyrics;
 use crate::providers::betterlyrics::fetch_betterlyrics_lyrics;
 use crate::providers::binimum::fetch_binimum_lyrics;
 use crate::providers::boidu::fetch_boidu_lyrics;
+use crate::providers::kumpulanlirik::fetch_kumpulanlirik_lyrics;
 use crate::providers::lrclib::fetch_lrclib_lyrics;
 use crate::providers::lrcmux::fetch_lrcmux_lyrics;
 use crate::providers::lyricsplus::fetch_lyricsplus_lyrics;
@@ -149,7 +150,7 @@ impl LyricsClient {
         );
 
         let client = self.reqwest_client.clone();
-        let (tx, rx) = mpsc::channel::<(usize, Option<TtmlHit>, Option<LrcHit>)>(10);
+        let (tx, rx) = mpsc::channel::<(usize, Option<TtmlHit>, Option<LrcHit>)>(11);
 
         // 0. LyricsPlus (Top Priority - Native Apple Music TTML with multi-agent support & word timing)
         {
@@ -520,7 +521,67 @@ impl LyricsClient {
             });
         }
 
-        // 8. LRCLIB
+        // 8. KumpulanLirik (curated repo lyrics — checked before LRCLIB)
+        {
+            let client_c = client.clone();
+            let title_c = title.to_string();
+            let artist_c = artist.to_string();
+            let album_c = album.to_string();
+            let tx_c = tx.clone();
+            tokio::spawn(async move {
+                let t = Instant::now();
+                let res = tokio::time::timeout(
+                    Duration::from_secs(6),
+                    fetch_kumpulanlirik_lyrics(
+                        &client_c, &title_c, &artist_c, &album_c, duration,
+                    ),
+                )
+                .await;
+                let hit = match res {
+                    Ok(Ok(res)) if res.synced.is_some() => {
+                        let synced = res.synced.unwrap();
+                        dprintln!(
+                            "  ├─ KumpulanLirik LRC ✅ ({}ms) | {} bytes",
+                            t.elapsed().as_millis(),
+                            synced.len()
+                        );
+                        (
+                            None,
+                            Some(LrcHit {
+                                content: synced,
+                                plain: res.plain,
+                                provider: "KumpulanLirik".into(),
+                            }),
+                        )
+                    }
+                    Ok(Ok(_)) => {
+                        dprintln!(
+                            "  ├─ KumpulanLirik ❌ ({}ms) no synced",
+                            t.elapsed().as_millis()
+                        );
+                        (None, None)
+                    }
+                    Ok(Err(e)) => {
+                        dprintln!(
+                            "  ├─ KumpulanLirik ❌ ({}ms) {}",
+                            t.elapsed().as_millis(),
+                            e
+                        );
+                        (None, None)
+                    }
+                    Err(_) => {
+                        dprintln!(
+                            "  ├─ KumpulanLirik ❌ ({}ms) Timeout",
+                            t.elapsed().as_millis()
+                        );
+                        (None, None)
+                    }
+                };
+                let _ = tx_c.send((8, hit.0, hit.1)).await;
+            });
+        }
+
+        // 9. LRCLIB
         {
             let client_c = client.clone();
             let title_c = title.to_string();
@@ -564,11 +625,11 @@ impl LyricsClient {
                         (None, None)
                     }
                 };
-                let _ = tx_c.send((8, hit.0, hit.1)).await;
+                let _ = tx_c.send((9, hit.0, hit.1)).await;
             });
         }
 
-        // 9. NetEase
+        // 10. NetEase
         {
             let client_c = client.clone();
             let title_c = title.to_string();
@@ -611,11 +672,11 @@ impl LyricsClient {
                         (None, None)
                     }
                 };
-                let _ = tx_c.send((9, hit.0, hit.1)).await;
+                let _ = tx_c.send((10, hit.0, hit.1)).await;
             });
         }
 
-        // Drop local sender handle so receiver closes when all 10 background tasks complete
+        // Drop local sender handle so receiver closes when all 11 background tasks complete
         drop(tx);
 
         // Collect hits from all providers. When the priority winner (idx 0,
@@ -658,8 +719,8 @@ impl LyricsClient {
         let mut available_hits: Vec<ProviderHit> = Vec::new();
         let mut seen_providers = std::collections::HashSet::new();
 
-        // 1. Collect all Word-by-Word / TTML hits in priority order 0..10
-        for idx in 0..10 {
+        // 1. Collect all Word-by-Word / TTML hits in priority order 0..11
+        for idx in 0..11 {
             if let Some(hit) = ttml_hits.remove(&idx) {
                 seen_providers.insert(hit.provider.clone());
                 available_hits.push(ProviderHit {
@@ -670,8 +731,8 @@ impl LyricsClient {
             }
         }
 
-        // 2. Collect all Line-by-Line LRC hits in priority order 0..10
-        for idx in 0..10 {
+        // 2. Collect all Line-by-Line LRC hits in priority order 0..11
+        for idx in 0..11 {
             if let Some(hit) = lrc_hits.remove(&idx) {
                 if !seen_providers.contains(&hit.provider) {
                     seen_providers.insert(hit.provider.clone());

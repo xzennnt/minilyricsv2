@@ -1,11 +1,11 @@
-#define MyAppName "MiniLyrics V2"
-#define MyAppVersion "0.1.15"
-#define MyAppPublisher "Iqbal Rifai"
-#define MyAppURL "https://github.com/py7hon/minilyricsv2"
+#define MyAppName "MiniLyrics V2 KL"
+#define MyAppVersion "0.1.16-kl1"
+#define MyAppPublisher "xzennnt (fork of py7hon/minilyricsv2)"
+#define MyAppURL "https://github.com/xzennnt/minilyricsv2"
 #define MyAppExeName "minilyricv2.exe"
 
 [Setup]
-AppId={{D37F8E92-234B-4E12-892A-5D19A82B4F81}
+AppId={{83C00B4C-D7E5-4C15-832E-80184EB09E2E}
 AppName={#MyAppName}
 AppVersion={#MyAppVersion}
 AppPublisher={#MyAppPublisher}
@@ -14,7 +14,7 @@ AppSupportURL={#MyAppURL}
 AppUpdatesURL={#MyAppURL}
 DefaultDirName={autopf}\{#MyAppName}
 DisableProgramGroupPage=yes
-OutputBaseFilename=MiniLyricsV2_Setup
+OutputBaseFilename=MiniLyricsV2_KL_Setup
 OutputDir=target\release
 Compression=lzma2/ultra64
 SolidCompression=yes

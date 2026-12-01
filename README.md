@@ -2,10 +2,19 @@
 
 A lightweight, modern, transparent floating lyrics overlay for Windows with real-time word-by-word Karaoke animations, multi-provider TTML/LRC support, Romaji/Romaja/Pinyin transliterations, and automatic background updates.
 
-![CI](https://github.com/py7hon/minilyricsv2/actions/workflows/release.yml/badge.svg)
+![CI](https://github.com/xzennnt/minilyricsv2/actions/workflows/release.yml/badge.svg)
 ![License](https://img.shields.io/badge/license-MIT-blue.svg)
 ![Platform](https://img.shields.io/badge/platform-Windows-0078D6?logo=windows)
 ![Rust](https://img.shields.io/badge/built%20with-Rust-orange?logo=rust)
+
+> **Fork note (KumpulanLirik):** this is a fork of
+> [py7hon/minilyricsv2](https://github.com/py7hon/minilyricsv2) (MIT) that
+> adds a `KumpulanLirik` lyrics provider: a curated LRC collection from
+> [xzennnt/kumpulan-lirik](https://github.com/xzennnt/kumpulan-lirik),
+> checked **before** LRCLIB. Songs MiniLyrics can't find in LRCLIB (or
+> whose LRCLIB entry hasn't been indexed yet) are served from the repo,
+> with tolerant title/artist matching (spacing, kanji vs romaji, duet
+> separators). See `src/providers/kumpulanlirik.rs`.
 
 ---
 
@@ -24,7 +33,7 @@ A lightweight, modern, transparent floating lyrics overlay for Windows with real
   - Easy setup wizard generated with Inno Setup.
 - 🥇 **Multi-Source Provider Pipeline**:
   - Primary: **LyricsPlus** ➔ **Better Lyrics API** (`lyrics.pyoi.eu.org`) ➔ **AMLL Dev** ➔ **LRCMux** ➔ **Unison** ➔ **TTMLLIB**.
-  - Fallback: **LRCLIB** ➔ **NetEase**.
+  - Fallback: **KumpulanLirik** (curated repo lyrics, checked first) ➔ **LRCLIB** ➔ **NetEase**.
 - ⏱️ **Fine Sync Controls**: Precise `+100ms` / `-100ms` offset adjustments right from the system tray menu.
 - 🍃 **Minimal Memory Footprint**: Low memory working set trimming (~0.1 MB – 1 MB RAM) and 0.0% idle GPU/CPU usage when music is paused.
 - 📌 **Click-Through Lock Mode**: Lock position (`WS_EX_TRANSPARENT`) for uninterrupted click-through workflow.
@@ -34,7 +43,7 @@ A lightweight, modern, transparent floating lyrics overlay for Windows with real
 ## 💾 Installation & Setup
 
 ### Download Pre-built Installer
-Download the latest `MiniLyricsV2_Setup.exe` from [GitHub Releases](https://github.com/py7hon/minilyricsv2/releases/latest).
+Download the latest `MiniLyricsV2_KL_Setup.exe` from [GitHub Releases](https://github.com/xzennnt/minilyricsv2/releases/latest).
 
 ### Building from Source
 
@@ -42,7 +51,7 @@ Download the latest `MiniLyricsV2_Setup.exe` from [GitHub Releases](https://gith
 
 ```powershell
 # Clone repository
-git clone https://github.com/py7hon/minilyricsv2.git
+git clone https://github.com/xzennnt/minilyricsv2.git
 cd minilyricsv2
 
 # Run cargo test
@@ -55,7 +64,7 @@ cargo build --release
 .\build_installer.ps1
 ```
 
-The compiled release executable will be saved in `target/release/minilyricv2.exe` and the setup executable in `dist/MiniLyricsV2_Setup.exe`.
+The compiled release executable will be saved in `target/release/minilyricv2.exe` and the setup executable in `dist/MiniLyricsV2_KL_Setup.exe`.
 
 ---
 

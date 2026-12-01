@@ -12,7 +12,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
 };
 
 const CURRENT_VERSION: &str = env!("CARGO_PKG_VERSION");
-const REPO_RELEASES_URL: &str = "https://api.github.com/repos/py7hon/minilyricsv2/releases/latest";
+const REPO_RELEASES_URL: &str = "https://api.github.com/repos/xzennnt/minilyricsv2/releases/latest";
 
 #[derive(Debug, Deserialize)]
 struct ReleaseAsset {
@@ -32,7 +32,8 @@ pub fn is_newer_version(latest_tag: &str, current_ver: &str) -> bool {
     let clean_current = current_ver.trim().trim_start_matches('v');
 
     let parse_ver = |s: &str| -> Vec<u32> {
-        s.split('.')
+        let base = s.split('-').next().unwrap_or(s);
+        base.split('.')
             .filter_map(|part| part.parse::<u32>().ok())
             .collect()
     };
@@ -215,5 +216,9 @@ mod tests {
         assert!(is_newer_version("1.0.0", "0.1.10"));
         assert!(!is_newer_version("v0.1.10", "0.1.10"));
         assert!(!is_newer_version("0.1.9", "0.1.10"));
+        // Fork versions with the -kl1 suffix:
+        assert!(!is_newer_version("v0.1.16-kl1", "0.1.16-kl1"));
+        assert!(is_newer_version("v0.1.17-kl1", "0.1.16-kl1"));
+        assert!(!is_newer_version("v0.1.15", "0.1.16-kl1"));
     }
 }
