@@ -41,17 +41,17 @@ jobs:
         shell: powershell
         run: |
           New-Item -ItemType Directory -Path dist -Force
-          Copy-Item target\release\MiniLyricsV2_Setup.exe -Destination dist\MiniLyricsV2_Setup.exe
-          Compress-Archive -Path target\release\minilyricv2.exe -DestinationPath dist\MiniLyricsV2_x64.zip
+          Copy-Item target\release\MiniLyricsV2_KL_Setup.exe -Destination dist\MiniLyricsV2_KL_Setup.exe
+          Compress-Archive -Path target\release\minilyricv2.exe -DestinationPath dist\MiniLyricsV2_KL_x64.zip
 
       - name: Publish GitHub Release
         uses: softprops/action-gh-release@v2
         with:
-          name: MiniLyrics V2 ${{ github.ref_name }}
+          name: MiniLyrics V2 KL ${{ github.ref_name }}
           generate_release_notes: true
           files: |
-            dist/MiniLyricsV2_Setup.exe
-            dist/MiniLyricsV2_x64.zip
+            dist/MiniLyricsV2_KL_Setup.exe
+            dist/MiniLyricsV2_KL_x64.zip
           draft: false
           prerelease: false
         env:
